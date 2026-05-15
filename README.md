@@ -1,24 +1,48 @@
-# Gym-Analysis
-ML Pipeline
 # Gym Site Selection ML
 
 Predicts gym location performance for large fitness chains using their own historical data + public geographic features.
 
-## Quick Start (collaborator onboarding)
+## Quick Start
 
+**You (first time — has API keys):**
 ```bash
-# 1. Clone the repo
-git clone https://github.com/Kieron-chavez/Gym-Analysis.git
-cd gym-site-ML
-
-# 2. Install dependencies
+git clone <your-repo-url> && cd gym-site-ml
 pip install -r requirements.txt
 
-# 3. Run the full pipeline (generates data, trains model, outputs charts)
-bash run_pipeline.sh
+# Paste Census + Google keys into the pull scripts (see API Keys section below)
+bash pull_all_data.sh        # ~20 min, ~$55 total, runs ONCE
+
+git add data/raw/ data/processed/
+git commit -m "feat: add real API data"
+git push
 ```
 
-That's it. No data seeding needed — Step 1 generates everything.
+**Collaborator (after data is committed to repo):**
+```bash
+git clone <your-repo-url> && cd gym-site-ml
+pip install -r requirements.txt
+bash run_pipeline.sh         # trains model, outputs charts — no API keys needed
+```
+
+All pulled API data is committed to `data/raw/`. Nobody else needs API keys.
+
+---
+
+## API Keys (first-time setup only)
+
+You need two keys. Both have free tiers that cover this project.
+
+**Census API key** — completely free, no billing:
+- Sign up: https://api.census.gov/data/key_signup.html
+- Paste into: `scripts/pull_census_data.py` → `CENSUS_API_KEY = "..."`
+
+**Google Maps API key** — $200/month free credit (this project costs ~$55):
+- Sign up: https://console.cloud.google.com/google/maps-apis
+- Enable: Distance Matrix API, Places API, Geocoding API
+- Paste into: `scripts/pull_google_places.py` → `GOOGLE_API_KEY = "..."`
+- Paste into: `scripts/pull_drive_times.py` → `GOOGLE_API_KEY = "..."`
+
+**Important:** Never commit your actual keys. The scripts have `"YOUR_KEY_HERE"` placeholders — paste locally, don't push.
 
 ---
 
@@ -27,34 +51,54 @@ That's it. No data seeding needed — Step 1 generates everything.
 ```
 gym-site-ml/
 ├── config/
-│   └── config.py          ← ALL constants live here (change chain, tweak weights, etc.)
+│   └── config.py                    ← ALL constants (chain name, weights, etc.)
 ├── data/
-│   ├── raw/               ← Real API pulls go here (Census, Google, etc.)
-│   ├── synthetic/         ← Generated fake data (committed to repo for collab)
-│   └── processed/         ← model_features.csv + feature_manifest.json
+│   ├── raw/                         ← Committed to GitHub after first pull
+│   │   ├── census_tracts_combined.csv
+│   │   ├── tract_centroids_az.csv
+│   │   ├── gym_to_gym_drive_times.csv
+│   │   ├── gym_to_tract_drive_times.csv
+│   │   ├── competitors_per_gym.csv
+│   │   └── pois_per_gym.csv
+│   ├── synthetic/                   ← Committed (generated fake EOS data)
+│   │   ├── gym_master.csv
+│   │   └── checkin_history.csv
+│   └── processed/                   ← Committed (model-ready feature matrices)
+│       ├── model_features.csv       ← synthetic geo features
+│       ├── model_features_real.csv  ← real API geo features
+│       └── feature_manifest*.json
 ├── scripts/
-│   ├── 01_generate_synthetic_data.py  ← Creates gym_master + checkin_history
-│   ├── 02_feature_engineering.py      ← Builds model-ready feature matrix
-│   ├── 03_train_model.py              ← XGBoost + LOO CV + charts
-│   └── 04_score_new_location.py       ← Score any candidate address
+│   ├── pull_census_data.py          ← One-time: Census ACS demographics
+│   ├── pull_tract_centroids.py      ← One-time: tract lat/lon centroids
+│   ├── pull_google_places.py        ← One-time: competitors + POIs
+│   ├── pull_drive_times.py          ← One-time: gym-to-gym + gym-to-tract
+│   ├── 01_generate_synthetic_data.py
+│   ├── 02_feature_engineering.py    ← uses synthetic geo features
+│   ├── 02b_feature_engineering_real.py  ← uses real API geo features
+│   ├── 03_train_model.py
+│   └── 04_score_new_location.py
 ├── models/
-│   └── xgb_model.json     ← Trained model (committed after first run)
+│   └── xgb_model.json
 ├── outputs/
-│   ├── charts/            ← backtest.png, feature_importance.png, score_ranking.png
-│   └── reports/           ← model_report.json, example_site_score.json
-└── run_pipeline.sh        ← Run everything in order
+│   ├── charts/                      ← backtest.png, feature_importance.png
+│   └── reports/
+├── pull_all_data.sh                 ← Run once to pull all public API data
+├── run_pipeline.sh                  ← Run to train model + generate charts
+└── .gitignore
 ```
 
 ---
 
-## Scripts in Order
+## Data Sources
 
-| Script | What it does | Input | Output |
-|--------|-------------|-------|--------|
-| `01_generate_synthetic_data.py` | Creates realistic fake EOS data | config.py | `data/synthetic/` |
-| `02_feature_engineering.py` | Computes model features + target variable | `data/synthetic/` | `data/processed/model_features.csv` |
-| `03_train_model.py` | Trains XGBoost, runs LOO CV, generates charts | `data/processed/` | `models/`, `outputs/` |
-| `04_score_new_location.py` | Scores a new candidate location | trained model | site score + revenue projection |
+| File | Source | Cost | One-time? |
+|------|--------|------|-----------|
+| census_tracts_combined.csv | Census ACS API | Free | Yes |
+| tract_centroids_az.csv | Census Gazetteer | Free | Yes |
+| competitors_per_gym.csv | Google Places API | ~$4 | Yes |
+| pois_per_gym.csv | Google Places API | ~$8 | Yes |
+| gym_to_gym_drive_times.csv | Google Distance Matrix | ~$9 | Yes |
+| gym_to_tract_drive_times.csv | Google Distance Matrix | ~$40 | Yes |
 
 ---
 
@@ -62,20 +106,15 @@ gym-site-ml/
 
 When EOS provides their actual exports:
 
-1. Place `gym_master.csv` and `checkin_history.csv` in `data/raw/`
-2. In `02_feature_engineering.py`, change the two load lines:
+1. Place `gym_master.csv` and `checkin_history.csv` in `data/raw/eos_private/` (gitignored)
+2. In `02b_feature_engineering_real.py`, update the two load lines:
    ```python
-   # FROM:
-   gym_master = pd.read_csv(DATA_SYNTHETIC / "gym_master.csv")
-   checkins   = pd.read_csv(DATA_SYNTHETIC / "checkin_history.csv")
-   
-   # TO:
-   gym_master = pd.read_csv(DATA_RAW / "gym_master.csv")
-   checkins   = pd.read_csv(DATA_RAW / "checkin_history.csv")
+   gym_master = pd.read_csv(DATA_RAW / "eos_private" / "gym_master.csv")
+   checkins   = pd.read_csv(DATA_RAW / "eos_private" / "checkin_history.csv")
    ```
-3. Run `bash run_pipeline.sh`
+3. Run `python scripts/02b_feature_engineering_real.py` then `python scripts/03_train_model.py`
 
-Everything else is identical. The model trains on their real data automatically.
+All geographic features (Census, Google) remain identical — only the performance history changes.
 
 ---
 
@@ -84,28 +123,7 @@ Everything else is identical. The model trains on their real data automatically.
 - MAPE ≤ 20% on LOO cross-validation
 - Feature importance: income + age_18_34 rank in top 3
 - Back-test scatter shows clear positive correlation (R² > 0.5)
-- `04_score_new_location.py` returns a score + revenue range for any input
-
----
-
-## Config Reference
-
-Key values to change in `config/config.py`:
-
-```python
-CHAIN_NAME       = "EOS_SYNTHETIC"   # Change per customer
-N_LOCATIONS      = 42                # Update when real data arrives
-RAMP_UP_MONTHS   = 6                 # Adjust if EOS ramps faster/slower
-V1_SUCCESS_MAE_PCT = 0.20            # 20% threshold for V1 pass
-
-SIGNAL_WEIGHTS = {                   # Known signal baked into synthetic data
-    "income_score":            0.30,
-    "age_18_34_score":         0.25,
-    "competition_penalty":     0.20,
-    "cannibalization_penalty": 0.15,
-    "retail_density_score":    0.10,
-}
-```
+- `04_score_new_location.py` returns score + revenue range for any address
 
 ---
 

@@ -379,6 +379,13 @@ def main():
     final_model.save_model(str(model_path))
     print(f"  Model saved → {model_path}")
 
+    # Update manifest with exact numeric features used at training time
+    with open(DATA_PROCESSED / "feature_manifest.json") as f:
+        manifest_data = json.load(f)
+    manifest_data["numeric_model_features"] = feature_names
+    with open(DATA_PROCESSED / "feature_manifest.json", "w") as f:
+        json.dump(manifest_data, f, indent=2)
+
     print("\n[5/6] Generating charts...")
     pred_scores, true_scores = compute_site_scores(predictions, y)
     plot_backtest(df, predictions, pred_lows, pred_highs, mae, r2, mape)

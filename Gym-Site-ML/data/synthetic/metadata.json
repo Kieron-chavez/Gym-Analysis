@@ -1,0 +1,18 @@
+{
+  "chain": "EOS_SYNTHETIC",
+  "n_locations": 42,
+  "random_seed": 42,
+  "signal_weights": {
+    "income_score": 0.3,
+    "age_18_34_score": 0.25,
+    "competition_penalty": 0.2,
+    "cannibalization_penalty": 0.15,
+    "retail_density_score": 0.1
+  },
+  "history_years": 3,
+  "generated_on": "2026-05-15",
+  "files": {
+    "gym_master": "/Users/kieronchavez/Desktop/SW Projects/Gym-Analysis/gym-site-ml/data/synthetic/gym_master.csv",
+    "checkin_history": "/Users/kieronchavez/Desktop/SW Projects/Gym-Analysis/gym-site-ml/data/synthetic/checkin_history.csv"
+  }
+}

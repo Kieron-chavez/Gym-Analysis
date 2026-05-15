@@ -1,0 +1,78 @@
+{
+  "candidate_name": "Test Location \u2014 Chandler AZ",
+  "site_score": 64.7,
+  "predicted_daily_checkins": 1141.7,
+  "prediction_interval_80pct": {
+    "low": 1140.4,
+    "high": 1143.0
+  },
+  "revenue_projection": {
+    "estimated_active_members": 3197,
+    "avg_monthly_dues": 24.99,
+    "projected_annual_revenue": 719007,
+    "projection_note": "Based on 2.5 check-ins/member/week, 75% 12mo retention"
+  },
+  "factor_breakdown": [
+    {
+      "feature": "cannibalization_overlap_pct",
+      "value": 0.18,
+      "percentile": 2.0,
+      "direction": "lower is better",
+      "signal": "positive",
+      "label": "Cannibalization Overlap Pct: 0.18 (better than 2% of existing locations)"
+    },
+    {
+      "feature": "competitor_count_3mi",
+      "value": 4,
+      "percentile": 12.0,
+      "direction": "lower is better",
+      "signal": "positive",
+      "label": "Competitor Count 3Mi: 4 (better than 12% of existing locations)"
+    },
+    {
+      "feature": "median_household_income",
+      "value": 82000,
+      "percentile": 86.0,
+      "direction": "higher is better",
+      "signal": "positive",
+      "label": "Median Household Income: 82000 (better than 86% of existing locations)"
+    },
+    {
+      "feature": "distance_to_freeway_mi",
+      "value": 0.8,
+      "percentile": 21.0,
+      "direction": "lower is better",
+      "signal": "positive",
+      "label": "Distance To Freeway Mi: 0.8 (better than 21% of existing locations)"
+    },
+    {
+      "feature": "retail_density_score",
+      "value": 0.72,
+      "percentile": 60.0,
+      "direction": "higher is better",
+      "signal": "positive",
+      "label": "Retail Density Score: 0.72 (better than 60% of existing locations)"
+    },
+    {
+      "feature": "apartment_density_score",
+      "value": 0.21,
+      "percentile": 40.0,
+      "direction": "higher is better",
+      "signal": "negative",
+      "label": "Apartment Density Score: 0.21 (better than 40% of existing locations)"
+    },
+    {
+      "feature": "pct_age_18_34",
+      "value": 0.26,
+      "percentile": 52.0,
+      "direction": "higher is better",
+      "signal": "positive",
+      "label": "Pct Age 18 34: 0.26 (better than 52% of existing locations)"
+    }
+  ],
+  "model_info": {
+    "trained_on_n_locations": 42,
+    "cv_mape_pct": 21.25,
+    "model_r2": 0.6415
+  }
+}

@@ -223,6 +223,9 @@ if __name__ == "__main__":
     example_candidate = {
         "name":                       "Test Location — Chandler AZ",
         "tier":                       "Black Card",
+        "latitude":                   33.3062,
+        "longitude":                  -111.8413,
+        "monthly_dues_base":          24.99,
         "square_footage":             28_000,
         "median_household_income":    82_000,
         "pct_age_18_34":              0.26,
