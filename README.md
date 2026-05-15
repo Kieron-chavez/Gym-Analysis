@@ -8,8 +8,8 @@ Predicts gym location performance for large fitness chains using their own histo
 
 ```bash
 # 1. Clone the repo
-git clone <your-repo-url>
-cd gym-site-ml
+git clone https://github.com/Kieron-chavez/Gym-Analysis.git
+cd gym-site-ML
 
 # 2. Install dependencies
 pip install -r requirements.txt

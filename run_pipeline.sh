@@ -17,19 +17,19 @@ echo "╚═══════════════════════�
 echo ""
 
 echo "▶ Step 1: Generate synthetic data"
-python scripts/01_generate_synthetic_data.py
+python gym-site-ml/scripts/01_generate_synthetic_data.py
 echo ""
 
 echo "▶ Step 2: Feature engineering"
-python scripts/02_feature_engineering.py
+python gym-site-ml/scripts/02_feature_engineering.py
 echo ""
 
 echo "▶ Step 3: Train model + back-test"
-python scripts/03_train_model.py
+python gym-site-ml/scripts/03_train_model.py
 echo ""
 
 echo "▶ Step 4: Score example candidate location"
-python scripts/04_score_new_location.py
+python gym-site-ml/scripts/04_score_new_location.py
 echo ""
 
 echo "╔══════════════════════════════════════════════════╗"
