@@ -1,0 +1,89 @@
+{
+  "version": "v2",
+  "chain": "EOS_SYNTHETIC",
+  "n_locations": 42,
+  "cv_strategy": "leave-one-out",
+  "model": "XGBoost",
+  "features_file": "model_features_real.csv",
+  "metrics": {
+    "mae": 310.2,
+    "mape_pct": 47.87,
+    "rmse": 364.78,
+    "r2": -0.2391
+  },
+  "v1_pass": false,
+  "v1_threshold_mape_pct": 20.0,
+  "top_5_locations": [
+    {
+      "gym_id": "GYM_003",
+      "gym_name": "EOS Phoenix 03",
+      "site_score": 62.4
+    },
+    {
+      "gym_id": "GYM_040",
+      "gym_name": "EOS Gilbert 40",
+      "site_score": 59.5
+    },
+    {
+      "gym_id": "GYM_033",
+      "gym_name": "EOS Tempe 33",
+      "site_score": 56.7
+    },
+    {
+      "gym_id": "GYM_019",
+      "gym_name": "EOS Mesa 19",
+      "site_score": 56.2
+    },
+    {
+      "gym_id": "GYM_024",
+      "gym_name": "EOS Chandler 24",
+      "site_score": 50.7
+    }
+  ],
+  "bottom_5_locations": [
+    {
+      "gym_id": "GYM_032",
+      "gym_name": "EOS Scottsdale 32",
+      "site_score": 26.3
+    },
+    {
+      "gym_id": "GYM_018",
+      "gym_name": "EOS Mesa 18",
+      "site_score": 26.3
+    },
+    {
+      "gym_id": "GYM_036",
+      "gym_name": "EOS Tempe 36",
+      "site_score": 23.6
+    },
+    {
+      "gym_id": "GYM_004",
+      "gym_name": "EOS Phoenix 04",
+      "site_score": 15.5
+    },
+    {
+      "gym_id": "GYM_020",
+      "gym_name": "EOS Mesa 20",
+      "site_score": 14.0
+    }
+  ],
+  "top_10_features": [
+    "income_per_sqft_market",
+    "nearest_brand_drive_minutes",
+    "nearest_brand_distance_miles",
+    "months_since_opening",
+    "trade_area_median_income",
+    "retail_density_score",
+    "restaurant_count_1mi",
+    "target_demo_density",
+    "tier_is_black_card",
+    "trade_area_pct_age_18_34"
+  ],
+  "signal_weights_baked_in": {
+    "income_score": 0.3,
+    "age_18_34_score": 0.25,
+    "competition_penalty": 0.2,
+    "cannibalization_penalty": 0.15,
+    "retail_density_score": 0.1
+  }
+}

@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import argparse
 import json
 import numpy as np
 import pandas as pd
@@ -29,19 +30,33 @@ warnings.filterwarnings("ignore")
 
 from config.config import *
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--version",       default="v1")
+parser.add_argument("--features-file", default="model_features.csv")
+parser.add_argument("--manifest-file", default="feature_manifest.json")
+_args, _ = parser.parse_known_args()
+
+VERSION       = _args.version
+FEATURES_FILE = _args.features_file
+MANIFEST_FILE = _args.manifest_file
+
+MODELS_VERSION  = MODELS_DIR      / VERSION
+CHARTS_VERSION  = OUTPUTS_CHARTS  / VERSION
+REPORTS_VERSION = OUTPUTS_REPORTS / VERSION
+
 
 # ---------------------------------------------------------------------------
 # Load
 # ---------------------------------------------------------------------------
 
 def load_features():
-    path = DATA_PROCESSED / "model_features.csv"
+    path = DATA_PROCESSED / FEATURES_FILE
     if not path.exists():
-        raise FileNotFoundError(f"Run 02_feature_engineering.py first.\nExpected: {path}")
+        raise FileNotFoundError(f"Run feature engineering first.\nExpected: {path}")
 
     df = pd.read_csv(path, parse_dates=["grand_opening_date"])
 
-    with open(DATA_PROCESSED / "feature_manifest.json") as f:
+    with open(DATA_PROCESSED / MANIFEST_FILE) as f:
         manifest = json.load(f)
 
     return df, manifest
@@ -244,8 +259,9 @@ def plot_backtest(df, predictions, pred_lows, pred_highs, mae, r2, mape):
                        facecolor=STYLE["panel"], edgecolor=STYLE["border"],
                        labelcolor=STYLE["text"])
 
+    CHARTS_VERSION.mkdir(parents=True, exist_ok=True)
     plt.tight_layout()
-    out = OUTPUTS_CHARTS / "backtest.png"
+    out = CHARTS_VERSION / "backtest.png"
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor=STYLE["bg"])
     plt.close()
     print(f"  Saved → {out}")
@@ -295,7 +311,7 @@ def plot_feature_importance(importance, top_n=15):
               labelcolor=STYLE["text"])
 
     plt.tight_layout()
-    out = OUTPUTS_CHARTS / "feature_importance.png"
+    out = CHARTS_VERSION / "feature_importance.png"
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor=STYLE["bg"])
     plt.close()
     print(f"  Saved → {out}")
@@ -330,7 +346,7 @@ def plot_score_ranking(df, pred_scores, true_scores):
               labelcolor=STYLE["text"])
 
     plt.tight_layout()
-    out = OUTPUTS_CHARTS / "score_ranking.png"
+    out = CHARTS_VERSION / "score_ranking.png"
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor=STYLE["bg"])
     plt.close()
     print(f"  Saved → {out}")
@@ -374,16 +390,17 @@ def main():
     print("\n[4/6] Training final model (all 42 locations)...")
     final_model, importance = train_final_model(X, y, feature_names)
 
-    # Save model
-    model_path = MODELS_DIR / "xgb_model.json"
+    MODELS_VERSION.mkdir(parents=True, exist_ok=True)
+    model_path = MODELS_VERSION / "xgb_model.json"
     final_model.save_model(str(model_path))
     print(f"  Model saved → {model_path}")
 
     # Update manifest with exact numeric features used at training time
-    with open(DATA_PROCESSED / "feature_manifest.json") as f:
+    with open(DATA_PROCESSED / MANIFEST_FILE) as f:
         manifest_data = json.load(f)
     manifest_data["numeric_model_features"] = feature_names
-    with open(DATA_PROCESSED / "feature_manifest.json", "w") as f:
+    manifest_data["version"] = VERSION
+    with open(DATA_PROCESSED / MANIFEST_FILE, "w") as f:
         json.dump(manifest_data, f, indent=2)
 
     print("\n[5/6] Generating charts...")
@@ -404,15 +421,18 @@ def main():
     df_results["pct_error"]          = (np.abs(predictions - y) / (y + 1e-9) * 100).round(1)
     df_results = df_results.sort_values("site_score", ascending=False)
 
-    results_path = DATA_PROCESSED / "loo_predictions.csv"
+    results_path = DATA_PROCESSED / f"loo_predictions_{VERSION}.csv"
     df_results.to_csv(results_path, index=False)
     print(f"  Predictions saved → {results_path}")
 
+    REPORTS_VERSION.mkdir(parents=True, exist_ok=True)
     report = {
+        "version":         VERSION,
         "chain":           CHAIN_NAME,
         "n_locations":     len(df),
         "cv_strategy":     "leave-one-out",
         "model":           "XGBoost",
+        "features_file":   FEATURES_FILE,
         "metrics": {
             "mae":        round(mae, 2),
             "mape_pct":   round(mape, 2),
@@ -427,20 +447,20 @@ def main():
         "signal_weights_baked_in": SIGNAL_WEIGHTS,
     }
 
-    report_path = OUTPUTS_REPORTS / "model_report.json"
+    report_path = REPORTS_VERSION / "model_report.json"
     with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
     print(f"  Report saved → {report_path}")
 
     print("\n" + "=" * 60)
-    print("TRAINING COMPLETE")
+    print(f"TRAINING COMPLETE  [{VERSION.upper()}]")
     print("=" * 60)
     print(f"  MAE:       {mae:.1f} check-ins/day")
     print(f"  MAPE:      {mape:.1f}%")
     print(f"  R²:        {r2:.4f}")
-    print(f"  V1 Status: {'PASS ✓' if v1_pass else 'NOT YET — tune model or features'}")
-    print(f"\n  Charts:  outputs/charts/")
-    print(f"  Report:  outputs/reports/model_report.json")
+    print(f"  Status:    {'PASS ✓' if v1_pass else 'NOT YET — tune model or features'}")
+    print(f"\n  Charts:  outputs/{VERSION}/charts/")
+    print(f"  Report:  outputs/{VERSION}/reports/model_report.json")
 
 
 if __name__ == "__main__":

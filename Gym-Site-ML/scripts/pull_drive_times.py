@@ -25,18 +25,19 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import requests
 import pandas as pd
+import os
 import numpy as np
 import time
 import math
+from dotenv import load_dotenv
 from config.config import *
 
-# ── PASTE YOUR KEY HERE ──────────────────────────────────────────────────────
-GOOGLE_API_KEY = "YOUR_GOOGLE_KEY_HERE"
-# ─────────────────────────────────────────────────────────────────────────────
+load_dotenv(Path(__file__).parent.parent.parent / ".env")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "YOUR_GOOGLE_KEY_HERE")
 
 DISTANCE_MATRIX_URL = "https://maps.googleapis.com/maps/api/distancematrix/json"
-MAX_ORIGINS_PER_CALL = 25
-MAX_DESTS_PER_CALL   = 25
+MAX_ORIGINS_PER_CALL = 10   # 10×10=100 elements — the API hard limit per request
+MAX_DESTS_PER_CALL   = 10
 TRADE_AREA_MINUTES   = 15
 PREFILTER_MILES      = 15  # exclude tracts >15mi away before API call
 
@@ -230,23 +231,27 @@ def main():
 
     # ── Gym-to-gym ────────────────────────────────────────────────────────────
     g2g_path = DATA_RAW / "gym_to_gym_drive_times.csv"
-    if g2g_path.exists():
+    g2g_exists = g2g_path.exists() and g2g_path.stat().st_size > 50
+    if g2g_exists:
         print(f"\n✓ Gym-to-gym already pulled — {g2g_path.name} exists. Skipping.")
     else:
+        if g2g_path.exists():
+            g2g_path.unlink()  # remove empty file from a previous failed run
         print(f"\n[1/2] Pulling gym-to-gym drive times...")
         print(f"  {len(gym_master)} gyms → {len(gym_master)**2 - len(gym_master)} pairs")
         g2g_df = pull_gym_to_gym(gym_master, GOOGLE_API_KEY)
         g2g_df.to_csv(g2g_path, index=False)
         print(f"\n✓ Saved → {g2g_path}  ({len(g2g_df):,} rows)")
 
-        # Quick summary
-        g2g_df["drive_minutes"] = pd.to_numeric(g2g_df["drive_minutes"], errors="coerce")
-        min_times = g2g_df.groupby("origin_gym_id")["drive_minutes"].min()
-        print(f"  Nearest same-brand location: avg {min_times.mean():.1f} min drive")
+        if len(g2g_df) > 0 and "drive_minutes" in g2g_df.columns:
+            g2g_df["drive_minutes"] = pd.to_numeric(g2g_df["drive_minutes"], errors="coerce")
+            min_times = g2g_df.groupby("origin_gym_id")["drive_minutes"].min()
+            print(f"  Nearest same-brand location: avg {min_times.mean():.1f} min drive")
 
     # ── Gym-to-tracts ─────────────────────────────────────────────────────────
     g2t_path = DATA_RAW / "gym_to_tract_drive_times.csv"
-    if g2t_path.exists():
+    g2t_exists = g2t_path.exists() and g2t_path.stat().st_size > 50
+    if g2t_exists:
         print(f"\n✓ Gym-to-tract already pulled — {g2t_path.name} exists. Skipping.")
     else:
         tract_path = DATA_RAW / "tract_centroids_az.csv"

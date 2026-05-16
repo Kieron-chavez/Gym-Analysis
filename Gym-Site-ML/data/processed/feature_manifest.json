@@ -64,5 +64,6 @@
     "competition_pressure",
     "tier_is_black_card",
     "months_since_opening"
-  ]
+  ],
+  "version": "v1"
 }

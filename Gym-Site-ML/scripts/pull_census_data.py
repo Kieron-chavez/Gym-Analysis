@@ -22,14 +22,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import os
 import requests
 import pandas as pd
 import time
+from dotenv import load_dotenv
 from config.config import *
 
-# ── PASTE YOUR KEY HERE ──────────────────────────────────────────────────────
-CENSUS_API_KEY = "YOUR_CENSUS_KEY_HERE"
-# ─────────────────────────────────────────────────────────────────────────────
+load_dotenv(Path(__file__).parent.parent.parent / ".env")
+CENSUS_API_KEY = os.getenv("CENSUS_API_KEY", "YOUR_CENSUS_KEY_HERE")
 
 CENSUS_BASE = "https://api.census.gov/data/2023/acs/acs5"
 
@@ -119,18 +120,19 @@ def pull_county(state_fips: str, county_fips: str, county_name: str) -> pd.DataF
             df["female_18_19"].fillna(0) + df["female_20"].fillna(0) +
             df["female_21"].fillna(0)  + df["female_22_24"].fillna(0) +
             df["female_25_29"].fillna(0) + df["female_30_34"].fillna(0)
-        ) / df["total_pop_age_denom"].replace(0, pd.NA)
+        ) / pd.to_numeric(df["total_pop_age_denom"], errors="coerce").replace(0, float("nan"))
     ).round(4)
 
     df["pct_renters"] = (
-        df["renter_occupied"] / df["total_housing_units"].replace(0, pd.NA)
+        pd.to_numeric(df["renter_occupied"], errors="coerce") /
+        pd.to_numeric(df["total_housing_units"], errors="coerce").replace(0, float("nan"))
     ).round(4)
 
     df["pct_college_plus"] = (
         (
             df["bachelors_degree"].fillna(0) + df["masters_degree"].fillna(0) +
             df["professional_degree"].fillna(0) + df["doctorate_degree"].fillna(0)
-        ) / df["pop_25_plus"].replace(0, pd.NA)
+        ) / pd.to_numeric(df["pop_25_plus"], errors="coerce").replace(0, float("nan"))
     ).round(4)
 
     df["county_name"] = county_name

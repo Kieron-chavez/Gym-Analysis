@@ -25,14 +25,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import requests
+import os
 import pandas as pd
 import time
 import json
+from dotenv import load_dotenv
 from config.config import *
 
-# ── PASTE YOUR KEY HERE ──────────────────────────────────────────────────────
-GOOGLE_API_KEY = "YOUR_GOOGLE_KEY_HERE"
-# ─────────────────────────────────────────────────────────────────────────────
+load_dotenv(Path(__file__).parent.parent.parent / ".env")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "YOUR_GOOGLE_KEY_HERE")
 
 PLACES_NEARBY_URL  = "https://maps.googleapis.com/maps/api/place/nearbysearch/json"
 PLACES_TEXT_URL    = "https://maps.googleapis.com/maps/api/place/textsearch/json"

@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import argparse
 import json
 import numpy as np
 import pandas as pd
@@ -18,18 +19,31 @@ import xgboost as xgb
 
 from config.config import *
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--version",       default="v1")
+parser.add_argument("--features-file", default="model_features.csv")
+parser.add_argument("--manifest-file", default="feature_manifest.json")
+_args, _ = parser.parse_known_args()
+
+VERSION       = _args.version
+FEATURES_FILE = _args.features_file
+MANIFEST_FILE = _args.manifest_file
+
+MODELS_VERSION  = MODELS_DIR      / VERSION
+REPORTS_VERSION = OUTPUTS_REPORTS / VERSION
+
 
 def load_model_and_context():
     """Load trained model + training data context for normalization."""
     model = xgb.XGBRegressor()
-    model.load_model(str(MODELS_DIR / "xgb_model.json"))
+    model.load_model(str(MODELS_VERSION / "xgb_model.json"))
 
-    features_df = pd.read_csv(DATA_PROCESSED / "model_features.csv")
+    features_df = pd.read_csv(DATA_PROCESSED / FEATURES_FILE)
 
-    with open(DATA_PROCESSED / "feature_manifest.json") as f:
+    with open(DATA_PROCESSED / MANIFEST_FILE) as f:
         manifest = json.load(f)
 
-    with open(OUTPUTS_REPORTS / "model_report.json") as f:
+    with open(REPORTS_VERSION / "model_report.json") as f:
         report = json.load(f)
 
     return model, features_df, manifest, report
@@ -252,7 +266,8 @@ if __name__ == "__main__":
 
     result = score_location(example_candidate, verbose=True)
 
-    out = OUTPUTS_REPORTS / "example_site_score.json"
+    REPORTS_VERSION.mkdir(parents=True, exist_ok=True)
+    out = REPORTS_VERSION / "example_site_score.json"
     with open(out, "w") as f:
         json.dump(result, f, indent=2)
     print(f"\n  Full report saved → {out}")

@@ -2,78 +2,43 @@
 
 Predicts gym location performance for large fitness chains using their own historical data + public geographic features.
 
+```bash
 ## Quick Start
 
-**You (first time — has API keys):**
-```bash
-git clone <your-repo-url> && cd gym-site-ml
+git clone https://github.com/Kieron-chavez/Gym-Analysis.git
+cd gym-site-ml
 pip install -r requirements.txt
+bash run_pipeline.sh
 
-# Paste Census + Google keys into the pull scripts (see API Keys section below)
-bash pull_all_data.sh        # ~20 min, ~$55 total, runs ONCE
-
-git add data/raw/ data/processed/
-git commit -m "feat: add real API data"
-git push
-```
-
-**Collaborator (after data is committed to repo):**
-```bash
-git clone <your-repo-url> && cd gym-site-ml
-pip install -r requirements.txt
-bash run_pipeline.sh         # trains model, outputs charts — no API keys needed
-```
-
-All pulled API data is committed to `data/raw/`. Nobody else needs API keys.
-
----
-
-## API Keys (first-time setup only)
-
-You need two keys. Both have free tiers that cover this project.
-
-**Census API key** — completely free, no billing:
-- Sign up: https://api.census.gov/data/key_signup.html
-- Paste into: `scripts/pull_census_data.py` → `CENSUS_API_KEY = "..."`
-
-**Google Maps API key** — $200/month free credit (this project costs ~$55):
-- Sign up: https://console.cloud.google.com/google/maps-apis
-- Enable: Distance Matrix API, Places API, Geocoding API
-- Paste into: `scripts/pull_google_places.py` → `GOOGLE_API_KEY = "..."`
-- Paste into: `scripts/pull_drive_times.py` → `GOOGLE_API_KEY = "..."`
-
-**Important:** Never commit your actual keys. The scripts have `"YOUR_KEY_HERE"` placeholders — paste locally, don't push.
-
----
 
 ## Project Structure
 
-```
+```;
 gym-site-ml/
 ├── config/
 │   └── config.py                    ← ALL constants (chain name, weights, etc.)
 ├── data/
-│   ├── raw/                         ← Committed to GitHub after first pull
+│   ├── raw/                         ← Data pulled from apis
 │   │   ├── census_tracts_combined.csv
 │   │   ├── tract_centroids_az.csv
 │   │   ├── gym_to_gym_drive_times.csv
 │   │   ├── gym_to_tract_drive_times.csv
 │   │   ├── competitors_per_gym.csv
 │   │   └── pois_per_gym.csv
-│   ├── synthetic/                   ← Committed (generated fake EOS data)
+│   ├── synthetic/                   ← generated fake EOS data
 │   │   ├── gym_master.csv
 │   │   └── checkin_history.csv
-│   └── processed/                   ← Committed (model-ready feature matrices)
-│       ├── model_features.csv       ← synthetic geo features
+│   └── processed/                   ← model-ready feature matrices
+│       ├── model_features.csv       ← fake geo features
 │       ├── model_features_real.csv  ← real API geo features
 │       └── feature_manifest*.json
 ├── scripts/
-│   ├── pull_census_data.py          ← One-time: Census ACS demographics
-│   ├── pull_tract_centroids.py      ← One-time: tract lat/lon centroids
-│   ├── pull_google_places.py        ← One-time: competitors + POIs
-│   ├── pull_drive_times.py          ← One-time: gym-to-gym + gym-to-tract
+│   ├── pull_census_data.py          ← Census ACS demographics
+│   ├── pull_tract_centroids.py      ← tract lat/lon centroids
+│   ├── pull_google_places.py        ← competitors + POIs
+│   ├── pull_drive_times.py          ← gym-to-gym + gym-to-tract
 │   ├── 01_generate_synthetic_data.py
-│   ├── 02_feature_engineering.py    ← uses synthetic geo features
+│   ├── 02_feature_engineering.py    ← uses fake geo features
 │   ├── 02b_feature_engineering_real.py  ← uses real API geo features
 │   ├── 03_train_model.py
 │   └── 04_score_new_location.py
@@ -91,14 +56,14 @@ gym-site-ml/
 
 ## Data Sources
 
-| File | Source | Cost | One-time? |
-|------|--------|------|-----------|
-| census_tracts_combined.csv | Census ACS API | Free | Yes |
-| tract_centroids_az.csv | Census Gazetteer | Free | Yes |
-| competitors_per_gym.csv | Google Places API | ~$4 | Yes |
-| pois_per_gym.csv | Google Places API | ~$8 | Yes |
-| gym_to_gym_drive_times.csv | Google Distance Matrix | ~$9 | Yes |
-| gym_to_tract_drive_times.csv | Google Distance Matrix | ~$40 | Yes |
+| File | Source 
+|------|--------
+| census_tracts_combined.csv | Census ACS API 
+| tract_centroids_az.csv | Census Gazetteer 
+| competitors_per_gym.csv | Google Places API 
+| pois_per_gym.csv | Google Places API 
+| gym_to_gym_drive_times.csv | Google Distance Matrix 
+| gym_to_tract_drive_times.csv | Google Distance Matrix |
 
 ---
 
